@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>🎂 Joyeux Anniversaire Jérémy</title>
+  <style>
+    /* RESET & BASE */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0B1121;
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #FFFFFF;
+      touch-action: none;
+    }
+
+    /* CONTENEUR PRINCIPAL */
+    #card {
+      position: relative;
+      width: 100%;
+      max-width: 750px;
+      height: 100vh;
+      max-height: 900px;
+      background: linear-gradient(180deg, #38BDF8 0%, #0B1121 100%);
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+      border-radius: 0;
+    }
+
+    @media (min-width: 768px) {
+      #card {
+        border-radius: 32px;
+        height: 90vh;
+      }
+    }
+
+    /* COUCHES */
+    .layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* COUCHES NUAGES (pour l'effet cockpit) */
+    .cloud-layer {
+      z-index: 2;
+      pointer-events: none;
+      transition: transform 0.15s ease-out;
+      will-change: transform;
+    }
+    .cloud {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+      filter: blur(20px);
+      pointer-events: none;
+    }
+
+    /* ÉTOILES MONTANTES */
+    #stars-layer {
+      z-index: 1;
+      overflow: hidden;
+      transition: transform 0.15s ease-out;
+      will-change: transform;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%);
+      animation: floatUp 7s infinite linear;
+      will-change: transform;
+      pointer-events: none;
+    }
+    .star.gold {
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.9) 0%, rgba(250, 204, 21, 0) 70%);
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    /* INTRODUCTION : AVION + TRAÎNÉE */
+    #intro-layer {
+      z-index: 10;
+      background: rgba(11, 17, 33, 0.2);
+      backdrop-filter: blur(1px);
+      transition: opacity 1.2s ease;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    #intro-layer.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .plane-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    #plane {
+      position: absolute;
+      font-size: 3.5rem;
+      transform: rotate(-20deg) scaleX(-1);
+      filter: drop-shadow(0 0 20px rgba(250, 204, 21, 0.6));
+      will-change: transform, left, top;
+      z-index: 12;
+      pointer-events: none;
+    }
+    @media (max-width: 480px) {
+      #plane { font-size: 2.8rem; }
+    }
+
+    /* Traînée - conteneur */
+    #trail-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 11;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .trail-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.8) 0%, rgba(250, 204, 21, 0) 70%);
+      width: 8px;
+      height: 8px;
+      animation: trailFade 1.2s forwards ease-out;
+      pointer-events: none;
+    }
+    @keyframes trailFade {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(0) translateY(-20px); opacity: 0; }
+    }
+
+    .intro-text {
+      position: absolute;
+      bottom: 20%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      color: #FFFFFF;
+      font-size: 1.2rem;
+      font-weight: 300;
+      letter-spacing: 0.15rem;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+      opacity: 0;
+      animation: pulseText 2s ease-in-out infinite;
+      z-index: 13;
+      pointer-events: none;
+      text-transform: uppercase;
+    }
+    @keyframes pulseText {
+      0% { opacity: 0.4; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 0.4; transform: scale(0.98); }
+    }
+    .intro-text.show {
+      animation: pulseText 2s ease-in-out infinite;
+    }
+
+    /* TEXTE PRINCIPAL */
+    #text-layer {
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem 1.8rem;
+      text-align: left;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+      pointer-events: none;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    #text-layer::-webkit-scrollbar { display: none; }
+    #text-layer.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .text-content {
+      max-width: 580px;
+      width: 100%;
+      background: rgba(11, 17, 33, 0.5);
+      backdrop-filter: blur(6px);
+      padding: 2rem 1.8rem;
+      border-radius: 24px;
+      border: 1px solid rgba(250, 204, 21, 0.1);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+      max-height: 82vh;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .text-content::-webkit-scrollbar { display: none; }
+
+    .text-content p {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin-bottom: 1.2rem;
+      color: #F1F5F9;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.8s forwards ease;
+      font-weight: 300;
+      letter-spacing: 0.01em;
+    }
+    .text-content p:nth-child(1) { animation-delay: 0.1s; }
+    .text-content p:nth-child(2) { animation-delay: 0.4s; }
+    .text-content p:nth-child(3) { animation-delay: 0.7s; }
+    .text-content p:nth-child(4) { animation-delay: 1.0s; }
+    .text-content p:nth-child(5) { animation-delay: 1.3s; }
+    .text-content p:nth-child(6) { animation-delay: 1.6s; }
+    .text-content p:nth-child(7) { animation-delay: 1.9s; }
+    .text-content p:nth-child(8) { animation-delay: 2.2s; }
+    .text-content p:nth-child(9) { animation-delay: 2.5s; }
+
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .text-content .signature {
+      text-align: right;
+      font-style: italic;
+      color: #FACC15;
+      font-size: 1rem;
+      margin-top: 0.5rem;
+      letter-spacing: 0.05em;
+      font-weight: 400;
+    }
+
+    /* CŒURS DORÉS (sur "je t'aime") */
+    .heart-burst {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.8rem;
+      z-index: 20;
+      animation: heartFloat 3s forwards ease-out;
+      opacity: 0;
+    }
+    @keyframes heartFloat {
+      0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 0; }
+      20% { opacity: 1; transform: translateY(-20px) scale(1.2) rotate(10deg); }
+      100% { transform: translateY(-120px) scale(0.8) rotate(-15deg); opacity: 0; }
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .text-content { padding: 1.5rem 1.2rem; }
+      .text-content p { font-size: 0.88rem; line-height: 1.6; }
+      .intro-text { font-size: 0.9rem; bottom: 15%; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="card">
+
+  <!-- COUCHE 1 : NUAGES (effet cockpit) -->
+  <div id="cloud-layer-1" class="layer cloud-layer">
+    <div class="cloud" style="width:300px;height:120px;top:10%;left:-5%;"></div>
+    <div class="cloud" style="width:400px;height:150px;bottom:20%;right:-10%;"></div>
+    <div class="cloud" style="width:200px;height:80px;top:50%;left:50%;"></div>
+  </div>
+  <div id="cloud-layer-2" class="layer cloud-layer">
+    <div class="cloud" style="width:500px;height:180px;top:5%;right:10%;"></div>
+    <div class="cloud" style="width:250px;height:100px;bottom:40%;left:5%;"></div>
+    <div class="cloud" style="width:350px;height:130px;top:70%;left:20%;"></div>
+  </div>
+
+  <!-- COUCHE 2 : ÉTOILES MONTANTES -->
+  <div id="stars-layer" class="layer"></div>
+
+  <!-- COUCHE 3 : INTRODUCTION (Avion) -->
+  <div id="intro-layer" class="layer">
+    <div class="plane-container">
+      <div id="plane">✈️</div>
+      <div id="trail-container"></div>
+    </div>
+    <div id="intro-text" class="intro-text">Prêt à décoller vers ta meilleure année ?</div>
+  </div>
+
+  <!-- COUCHE 4 : TEXTE FINAL -->
+  <div id="text-layer" class="layer">
+    <div class="text-content">
+      <p>Coucou Jérémy,</p>
+      <p>Demain c'est ton jour, et je voulais prendre un peu d'avance (pour une fois !) pour être sûre de ne pas rater ce coup-ci. Parce que franchement, tu mérites qu'on prenne le temps pour toi.</p>
+      <p>Tu es sans doute la personne la plus gentille et la plus serviable que j'aie jamais rencontrée. Et ce qui me touche encore plus, c'est à quel point tu me connais bien, parfois presque mieux que moi-même... je me demande souvent si je fais autant pour toi que tu fais pour moi. Je l'espère sincèrement, parce que tu le mérites amplement. T'es un gars sympa, drôle (parfois, je reste gentille mdr), intelligent, et toujours présent quand on a besoin de toi.</p>
+      <p>Je sais que tu n'as rien prévu de spécial pour demain, mais je te souhaite vraiment de vivre ta <strong>best life</strong>. Je sais aussi que tes parents peuvent être un peu étouffants parfois, même si c'est pour ton bien, alors j'espère qu'ils te laisseront un peu respirer pour que tu puisses profiter à fond de ta journée.</p>
+      <p>D'ailleurs, je n'oublie pas que tu m'as accompagné acheter à manger l'autre fois... et ce fameux chawarma avec du piment !!! Toi et moi, on sait que je ne supporte pas ça. Donc, officiellement, tu me dois un repas (mdrrr). Je plaisante... enfin, à moitié ! 😂</p>
+      <p>Plus sérieusement, je te souhaite de réussir à tous les égards. Peut-être que l'aviation n'a pas pu se faire comme tu le voulais, mais ce n'est qu'une porte qui se ferme pour mieux en ouvrir d'autres, j'en suis convaincue. Je te souhaite de réaliser <strong>tous</strong> tes rêves, quels qu'ils soient, et d'aller chercher ce qui te fait vraiment vibrer.</p>
+      <p>Que le Seigneur te protège, te guide, t'accorde la force et la sagesse, et qu'Il mette sur ta route des opportunités juste incroyables. Je te souhaite des rencontres, des expériences, et des joies qui te rappelleront à quel point la vie est belle.</p>
+      <p><strong id="love-trigger">Et surtout, je voulais que tu saches à quel point tu comptes pour moi. Vraiment. Alors joyeux anniversaire, je t'aime, et gros gros bisous pour ta journée !</strong> 🥰</p>
+      <p>A très vite pour ce repas que tu me dois ! 🥳</p>
+      <div class="signature">— Avec toute ma sincérité</div>
+    </div>
+  </div>
+
+  <!-- Conteneur pour les cœurs -->
+  <div id="hearts-container" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:15;pointer-events:none;overflow:hidden;"></div>
+
+</div>
+
+<script>
+  (function() {
+    "use strict";
+
+    const card = document.getElementById('card');
+
+    // ---- 1. GÉNÉRATION DES ÉTOILES MONTANTES ----
+    const starsLayer = document.getElementById('stars-layer');
+    const STAR_COUNT = 100;
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      if (Math.random() > 0.7) star.classList.add('gold');
+      const size = Math.random() * 5 + 2;
+      const x = Math.random() * 100;
+      const duration = Math.random() * 8 + 5;
+      const delay = Math.random() * 10;
+      star.style.width = size + 'px';
+      star.style.height = size + 'px';
+      star.style.left = x + '%';
+      star.style.animationDuration = duration + 's';
+      star.style.animationDelay = delay + 's';
+      star.style.opacity = Math.random() * 0.6 + 0.2;
+      starsLayer.appendChild(star);
+    }
+
+    // ---- 2. AVION + TRAÎNÉE (Introduction) ----
+    const plane = document.getElementById('plane');
+    const trailContainer = document.getElementById('trail-container');
+    const introLayer = document.getElementById('intro-layer');
+    const introText = document.getElementById('intro-text');
+    const textLayer = document.getElementById('text-layer');
+
+    let planeProgress = 0;
+    let trailInterval = null;
+    let animationFrame = null;
+
+    function startPlane() {
+      // Position de départ : bas gauche
+      let startX = -15;
+      let startY = 75;
+      // Position d'arrivée : haut droite
+      let endX = 115;
+      let endY = 10;
+      let duration = 4500; // ms
+      let startTime = performance.now();
+
+      function animatePlane(time) {
+        let elapsed = time - startTime;
+        let progress = Math.min(elapsed / duration, 1);
+        // easing ease-in-out cubic
+        let ease = progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        let currentX = startX + (endX - startX) * ease;
+        let currentY = startY + (endY - startY) * ease;
+        plane.style.left = currentX + '%';
+        plane.style.top = currentY + '%';
+
+        // Ajouter une particule de traînée à chaque frame (environ)
+        if (progress < 1 && elapsed % 30 < 20) {
+          addTrailDot(currentX, currentY);
+        }
+
+        if (progress < 1) {
+          animationFrame = requestAnimationFrame(animatePlane);
+        } else {
+          // Fin de l'avion : on arrête la traînée, on cache l'intro
+          setTimeout(() => {
+            introLayer.classList.add('hidden');
+            textLayer.classList.add('visible');
+            // Déclencher les cœurs sur "je t'aime"
+            setTimeout(triggerHearts, 2800);
+          }, 600);
+        }
+      }
+      animationFrame = requestAnimationFrame(animatePlane);
+    }
+
+    function addTrailDot(x, y) {
+      const dot = document.createElement('div');
+      dot.className = 'trail-dot';
+      const size = Math.random() * 10 + 4;
+      dot.style.width = size + 'px';
+      dot.style.height = size + 'px';
+      // On positionne en pourcentage relatif au conteneur parent
+      dot.style.left = (x + (Math.random() - 0.5) * 3) + '%';
+      dot.style.top = (y + (Math.random() - 0.5) * 3) + '%';
+      dot.style.background = 'radial-gradient(circle, rgba(250, 204, 21, 0.8) 0%, rgba(250, 204, 21, 0) 70%)';
+      if (Math.random() > 0.6) {
+        dot.style.background = 'radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%)';
+      }
+      trailContainer.appendChild(dot);
+      // Nettoyer après animation
+      setTimeout(() => { if (dot.parentNode) dot.remove(); }, 1400);
+    }
+
+    // Lancer l'avion après un petit délai pour le rendu
+    setTimeout(startPlane, 300);
+
+    // Afficher le texte d'intro avec un délai
+    setTimeout(() => {
+      introText.classList.add('show');
+    }, 600);
+
+    // ---- 3. CŒURS DORÉS sur "je t'aime" ----
+    function triggerHearts() {
+      const container = document.getElementById('hearts-container');
+      const emojis = ['💛', '✨', '💛', '🌟', '💛'];
+      for (let i = 0; i < 12; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart-burst';
+        heart.textContent = emojis[i % emojis.length];
+        const x = 20 + Math.random() * 60; // en %
+        const y = 30 + Math.random() * 40;
+        heart.style.left = x + '%';
+        heart.style.top = y + '%';
+        heart.style.fontSize = (1.2 + Math.random() * 1.5) + 'rem';
+        heart.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+        heart.style.animationDelay = (Math.random() * 1.2) + 's';
+        container.appendChild(heart);
+        setTimeout(() => { if (heart.parentNode) heart.remove(); }, 5000);
+      }
+    }
+
+    // ---- 4. PARALLAXE (Souris + Téléphone) ----
+    const starsLayerEl = document.getElementById('stars-layer');
+    const cloud1 = document.getElementById('cloud-layer-1');
+    const cloud2 = document.getElementById('cloud-layer-2');
+
+    function applyParallax(offsetX, offsetY) {
+      // Normalisés entre -1 et 1
+      const x = (offsetX - 0.5) * 2;
+      const y = (offsetY - 0.5) * 2;
+
+      // Étoiles : bougent un peu dans le sens de la souris (profondeur arrière)
+      starsLayerEl.style.transform = `translate(${x * 6}px, ${y * 4}px)`;
+
+      // Nuages 1 (premier plan) : bougent en sens inverse, plus fort (effet cockpit)
+      cloud1.style.transform = `translate(${-x * 18}px, ${-y * 10}px)`;
+
+      // Nuages 2 (milieu) : bougent un peu moins
+      cloud2.style.transform = `translate(${-x * 10}px, ${-y * 6}px)`;
+
+      // Texte : très léger décalage pour la profondeur
+      if (textLayer.classList.contains('visible')) {
+        textLayer.style.transform = `translate(${x * 2}px, ${y * 2}px)`;
+      }
+    }
+
+    // Souris
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const ox = (e.clientX - rect.left) / rect.width;
+      const oy = (e.clientY - rect.top) / rect.height;
+      applyParallax(Math.min(1, Math.max(0, ox)), Math.min(1, Math.max(0, oy)));
+    });
+
+    // Téléphone
+    if (window.DeviceOrientationEvent) {
+      window.addEventListener('deviceorientation', (e) => {
+        let gamma = e.gamma || 0;
+        let beta = e.beta || 0;
+        const x = Math.min(1, Math.max(0, (gamma / 45) + 0.5));
+        const y = Math.min(1, Math.max(0, (beta / 45) + 0.5));
+        applyParallax(x, y);
+      }, { passive: true });
+    }
+
+    // Tactile
+    card.addEventListener('touchmove', (e) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      const rect = card.getBoundingClientRect();
+      const ox = (touch.clientX - rect.left) / rect.width;
+      const oy = (touch.clientY - rect.top) / rect.height;
+      applyParallax(Math.min(1, Math.max(0, ox)), Math.min(1, Math.max(0, oy)));
+    }, { passive: true });
+
+    // Reset au centre
+    card.addEventListener('mouseleave', () => {
+      applyParallax(0.5, 0.5);
+    });
+
+    console.log('🎂 Carte Jérémy prête ! ✈️💛');
+  })();
+</script>
+</body>
+</html>
